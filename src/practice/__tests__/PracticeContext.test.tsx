@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
+import { hydrateRoot } from 'react-dom/client';
 import { PracticeProvider, usePractice, PRACTICE_STORAGE_KEY } from '../PracticeContext';
 
 function Probe() {
@@ -33,6 +35,32 @@ describe('PracticeContext', () => {
     window.sessionStorage.setItem(PRACTICE_STORAGE_KEY, 'WC');
     render(<PracticeProvider><Probe /></PracticeProvider>);
     expect(screen.getByTestId('practice')).toHaveTextContent('WC');
+  });
+
+  /*
+   * Pages are prerendered at build time, where there is no visitor and so no stored choice.
+   * A visitor who picked WC earlier in the session must still get WC, and the page must
+   * adopt the prerendered HTML rather than fail hydration and be redrawn from scratch.
+   */
+  it('restores a persisted choice on a prerendered page without a hydration error', async () => {
+    const tree = <PracticeProvider><Probe /></PracticeProvider>;
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(tree);
+    document.body.appendChild(container);
+    window.sessionStorage.setItem(PRACTICE_STORAGE_KEY, 'WC');
+
+    const errors: unknown[] = [];
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, tree, { onRecoverableError: (error) => errors.push(error) });
+      });
+      expect(errors).toEqual([]);
+      expect(container.querySelector('[data-testid="practice"]')).toHaveTextContent('WC');
+    } finally {
+      act(() => root?.unmount());
+      container.remove();
+    }
   });
 
   it('ignores junk in storage and survives storage that throws', () => {
