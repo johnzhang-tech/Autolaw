@@ -1,8 +1,7 @@
-import { createRoot } from "react-dom/client";
 import "./styles/base.css";
 import App from "./App.tsx";
-import { startPageAnalytics } from './measure';
+import { mountPage } from './mount';
 
-startPageAnalytics('landing_viewed');
+export const page = <App />;
 
-createRoot(document.getElementById("root")!).render(<App />);
+mountPage(page, 'landing_viewed');

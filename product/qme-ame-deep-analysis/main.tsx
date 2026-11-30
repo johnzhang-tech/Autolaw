@@ -1,11 +1,8 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
 import '../../src/styles/base.css';
 import { FeaturePage } from '../../src/pages/product/FeaturePage';
-import { startPageAnalytics } from '../../src/measure';
+import { mountPage } from '../../src/mount';
 
-startPageAnalytics();
+export const page = <StrictMode><FeaturePage id="qme-ame" /></StrictMode>;
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode><FeaturePage id="qme-ame" /></StrictMode>,
-);
+mountPage(page);

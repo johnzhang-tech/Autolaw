@@ -1,8 +1,7 @@
-import { createRoot } from 'react-dom/client';
 import '../../styles/base.css';
 import { SecurityPage } from './SecurityPage';
-import { startPageAnalytics } from '../../measure';
+import { mountPage } from '../../mount';
 
-startPageAnalytics();
+export const page = <SecurityPage />;
 
-createRoot(document.getElementById('root')!).render(<SecurityPage />);
+mountPage(page);

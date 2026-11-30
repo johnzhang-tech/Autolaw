@@ -415,8 +415,9 @@ describe('page entries', () => {
   };
 
   /*
-   * The tracker is loaded by startPageAnalytics, so a page whose entry module forgets to
-   * call it is a page no visit is ever counted on — and nothing else would notice.
+   * The tracker is loaded by startPageAnalytics, which every entry reaches through
+   * mountPage (src/mount.tsx; mount.test.tsx holds that). A page whose entry module calls
+   * neither is a page no visit is ever counted on, and nothing else would notice.
    */
   it('start analytics from every page the build ships', () => {
     const pages = entries();
@@ -424,7 +425,7 @@ describe('page entries', () => {
     const missing = pages.filter((page) => {
       const html = readFileSync(join(ROOT, page), 'utf8');
       const entry = /<script type="module" src="\/([^"]+)"/.exec(html)?.[1];
-      return !entry || !/startPageAnalytics\(/.test(readFileSync(join(ROOT, entry), 'utf8'));
+      return !entry || !/\b(startPageAnalytics|mountPage)\(/.test(readFileSync(join(ROOT, entry), 'utf8'));
     });
     expect(missing).toEqual([]);
   });

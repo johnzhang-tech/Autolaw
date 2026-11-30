@@ -1,8 +1,7 @@
-import { createRoot } from 'react-dom/client';
 import '../../styles/base.css';
 import { SampleReportsPage } from './SampleReportsPage';
-import { startPageAnalytics } from '../../measure';
+import { mountPage } from '../../mount';
 
-startPageAnalytics('sample_viewed');
+export const page = <SampleReportsPage />;
 
-createRoot(document.getElementById('root')!).render(<SampleReportsPage />);
+mountPage(page, 'sample_viewed');

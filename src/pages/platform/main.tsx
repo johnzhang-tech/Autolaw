@@ -1,8 +1,7 @@
-import { createRoot } from 'react-dom/client';
 import '../../styles/base.css';
 import { PlatformPage } from './PlatformPage';
-import { startPageAnalytics } from '../../measure';
+import { mountPage } from '../../mount';
 
-startPageAnalytics();
+export const page = <PlatformPage />;
 
-createRoot(document.getElementById('root')!).render(<PlatformPage />);
+mountPage(page);

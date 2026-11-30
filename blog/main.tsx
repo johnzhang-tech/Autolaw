@@ -1,11 +1,8 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
 import '../src/styles/base.css';
 import { BlogIndexPage } from '../src/pages/blog/BlogIndexPage';
-import { startPageAnalytics } from '../src/measure';
+import { mountPage } from '../src/mount';
 
-startPageAnalytics();
+export const page = <StrictMode><BlogIndexPage /></StrictMode>;
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode><BlogIndexPage /></StrictMode>,
-);
+mountPage(page);

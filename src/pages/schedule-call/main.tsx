@@ -1,8 +1,7 @@
-import { createRoot } from 'react-dom/client';
 import '../../styles/base.css';
 import { ScheduleCallPage } from './ScheduleCallPage';
-import { startPageAnalytics } from '../../measure';
+import { mountPage } from '../../mount';
 
-startPageAnalytics('schedule_started');
+export const page = <ScheduleCallPage />;
 
-createRoot(document.getElementById('root')!).render(<ScheduleCallPage />);
+mountPage(page, 'schedule_started');
