@@ -15,7 +15,9 @@ server
 shared
 docs
 design-system
-scripts
+scripts/*
+# The prerender is part of `npm run build` (package.json), so it must be in the build context.
+!scripts/prerender.mjs
 attached_assets
 client
 .superpowers

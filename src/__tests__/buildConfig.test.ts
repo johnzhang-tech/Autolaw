@@ -71,3 +71,22 @@ describe('canonical host', () => {
     expect(CANONICAL_HOST).toBe('www.autolaw.ai');
   });
 });
+
+describe('prerendering', () => {
+  /*
+   * Two halves, and either one missing ships empty pages to every crawler that does not run
+   * JavaScript. The build must run the script, and the script must be inside the Docker
+   * build context, which ignores the rest of scripts/.
+   */
+  it('runs as part of the build', () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+    expect(pkg.scripts.build).toBe('vite build && node scripts/prerender.mjs');
+  });
+
+  it('reaches the Docker build', () => {
+    const lines = readFileSync(join(ROOT, '.dockerignore'), 'utf8').split('\n').map((line) => line.trim());
+    expect(lines).not.toContain('scripts');
+    expect(lines.indexOf('scripts/*')).toBeGreaterThanOrEqual(0);
+    expect(lines.indexOf('!scripts/prerender.mjs')).toBeGreaterThan(lines.indexOf('scripts/*'));
+  });
+});
