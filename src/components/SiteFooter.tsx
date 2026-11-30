@@ -39,7 +39,12 @@ export function SiteFooter({ scheduleHref = SCHEDULE_URL }: { scheduleHref?: str
         </ul>
       </div>
       <div className="al-container al-footer__legal">
-        <span>&copy; {new Date().getFullYear()} Autolaw.ai</span>
+        {/*
+          * One text node, so suppressHydrationWarning covers it. The prerendered HTML holds the
+          * build's year, and a visitor after New Year sees the current one without the
+          * whole page being redrawn.
+          */}
+        <span suppressHydrationWarning>{`© ${new Date().getFullYear()} Autolaw.ai`}</span>
         <span>All rights reserved</span>
       </div>
     </footer>
