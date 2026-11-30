@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FAQ } from '../pages/pricing/PricingPage';
 import { REPORT_PACKS } from '../config';
+import { ROUTED_FEATURES } from '../data/product';
+import { POSTS } from '../data/blog';
 
 /*
  * Structured data is copy that no one on the team ever reads.
@@ -37,6 +39,14 @@ const blocksIn = (entry: string): unknown[] => {
     ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
   ].map((m) => JSON.parse(m[1]));
 };
+
+const ORIGIN = 'https://www.autolaw.ai';
+const ORG_ID = `${ORIGIN}/#organization`;
+const ofType = (entry: string, type: string) =>
+  blocksIn(entry).filter(
+    (block): block is Record<string, unknown> =>
+      typeof block === 'object' && block !== null && (block as Record<string, unknown>)['@type'] === type,
+  );
 
 describe('structured data', () => {
   /*
@@ -74,6 +84,60 @@ describe('structured data', () => {
     expect(org?.['@context']).toBe('https://schema.org');
     expect(org?.name).toBe('Autolaw');
     expect(org?.url).toBe('https://www.autolaw.ai/');
+  });
+
+  /* The site's name in results, and the one organisation every other block points at. */
+  it('names the site and ties it to the organisation', () => {
+    const [org] = ofType('index.html', 'Organization');
+    const [site] = ofType('index.html', 'WebSite');
+    expect(org['@id']).toBe(ORG_ID);
+    expect(site).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      '@id': `${ORIGIN}/#website`,
+      name: 'Autolaw',
+      url: `${ORIGIN}/`,
+      publisher: { '@id': ORG_ID },
+    });
+  });
+
+  /*
+   * A Service block tells a crawler the service is offered. That is true of a live feature
+   * and not of an early-access one, so the markup follows availability. Its words are the
+   * page's own meta description, compared here rather than trusted.
+   */
+  it.each(ROUTED_FEATURES)('describes $name as a service only while it is live', (feature) => {
+    const services = ofType(`product/${feature.slug}/index.html`, 'Service');
+    if (feature.availability !== 'live') {
+      expect(services).toEqual([]);
+      return;
+    }
+    expect(services).toEqual([
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: feature.name,
+        description: feature.page!.meta.description,
+        url: `${ORIGIN}/product/${feature.slug}/`,
+        provider: { '@type': 'Organization', '@id': ORG_ID, name: 'Autolaw', url: `${ORIGIN}/` },
+      },
+    ]);
+  });
+
+  it.each(POSTS)('marks up "$title" as the post it is', (post) => {
+    const url = `${ORIGIN}/blog/${post.slug}/`;
+    const [article] = ofType(`blog/${post.slug}/index.html`, 'BlogPosting');
+    expect(article).toMatchObject({
+      headline: post.title,
+      description: post.meta.description,
+      datePublished: post.published,
+      url,
+      mainEntityOfPage: url,
+      author: { '@id': ORG_ID },
+      publisher: { '@id': ORG_ID },
+    });
+    const html = readFileSync(join(ROOT, `blog/${post.slug}/index.html`), 'utf8');
+    expect(html).toContain(`<meta property="article:published_time" content="${post.published}" />`);
   });
 
   it('publishes the pricing FAQ exactly as the page answers it', () => {
